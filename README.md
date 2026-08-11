@@ -1,32 +1,48 @@
-# Controle de Gastos Residenciais
+# 💰 Controle de Gastos Residenciais
 
-Sistema de controle de gastos residenciais, com cadastro de pessoas,
-cadastro de transações e consulta de totais, conforme especificação.
+Sistema web para controle de gastos residenciais: cadastro de pessoas, cadastro de transações (receitas e despesas) e consulta de totais consolidados.
 
-- **Back-end**: .NET 8 (ASP.NET Core Web API) + C#, persistência em
-  SQLite (via Entity Framework Core), documentado com comentários XML.
-- **Front-end**: React + TypeScript (Vite).
+![.NET](https://img.shields.io/badge/.NET-8%2F10-512BD4?logo=dotnet&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-EF%20Core-003B57?logo=sqlite&logoColor=white)
 
-## Estrutura do projeto
+---
 
-```
+## ✨ Visão geral
+
+| | |
+|---|---|
+| 🧑‍🤝‍🧑 **Cadastro de pessoas** | Criação, listagem e exclusão (com remoção em cascata das transações) |
+| 💸 **Cadastro de transações** | Criação e listagem de receitas/despesas, vinculadas a uma pessoa |
+| 📊 **Consulta de totais** | Total de receitas, despesas e saldo por pessoa, além do total geral |
+| 🔒 **Regra de negócio** | Pessoas menores de 18 anos só podem registrar despesas |
+| 💾 **Persistência** | Banco SQLite local — os dados sobrevivem ao fechar a aplicação |
+
+## 🗂️ Estrutura do projeto
+
 controle-gastos/
-├── backend/GastosApi/       # API .NET
-│   ├── Models/               # Entidades: Pessoa, Transacao
-│   ├── Data/                 # AppDbContext (EF Core)
-│   ├── DTOs/                 # Objetos de entrada/saída da API
-│   ├── Controllers/          # PessoasController, TransacoesController, TotaisController
-│   └── Program.cs
-└── frontend/                 # SPA React + TypeScript
-    └── src/
-        ├── components/       # PessoaForm, PessoaList, TransacaoForm, TransacaoList, Totais
-        ├── api.ts            # Camada de comunicação com a API
-        └── App.tsx           # Orquestra os componentes
-```
+├── backend/GastosApi/ # API em .NET (C#)
+│ ├── Models/ # Entidades: Pessoa, Transacao
+│ ├── Data/ # AppDbContext (Entity Framework Core)
+│ ├── DTOs/ # Objetos de entrada/saída da API
+│ ├── Controllers/ # PessoasController, TransacoesController, TotaisController
+│ └── Program.cs # Configuração e inicialização
+│
+└── frontend/ # SPA em React + TypeScript (Vite)
+└── src/
+├── components/ # PessoaForm, PessoaList, TransacaoForm, TransacaoList, Totais
+├── api.ts # Camada de comunicação com a API
+├── types.ts # Tipos compartilhados
+└── App.tsx # Componente raiz
 
-## Como rodar
+## 🚀 Como rodar
 
-### 1) Back-end (precisa do .NET 8 SDK instalado)
+### Pré-requisitos
+- [.NET SDK](https://dotnet.microsoft.com/download) (8 ou superior)
+- [Node.js](https://nodejs.org) (LTS)
+
+### 1️⃣ Back-end (API)
 
 ```bash
 cd backend/GastosApi
@@ -34,11 +50,12 @@ dotnet restore
 dotnet run
 ```
 
-A API sobe em `http://localhost:5000` (Swagger em `http://localhost:5000/swagger`).
-O banco SQLite (`gastos.db`) é criado automaticamente na primeira execução
-e os dados persistem entre execuções (arquivo local em disco).
+A API sobe em **http://localhost:5000** (Swagger disponível em `/swagger`).
+O banco SQLite (`gastos.db`) é criado automaticamente na primeira execução.
 
-### 2) Front-end (precisa do Node.js instalado)
+### 2️⃣ Front-end
+
+Em um segundo terminal:
 
 ```bash
 cd frontend
@@ -46,55 +63,20 @@ npm install
 npm run dev
 ```
 
-A aplicação sobe em `http://localhost:5173` e já está configurada
-(CORS no back-end + `VITE_API_URL` padrão) para conversar com a API em
-`http://localhost:5000/api`.
+A aplicação sobe em **http://localhost:5173** e já está configurada para conversar com a API em `http://localhost:5000/api`.
 
-> Se a API rodar em outra porta/host, crie um arquivo `.env` em
-> `frontend/` com `VITE_API_URL=http://SEU_HOST/api`.
+> 💡 Se a API rodar em outra porta ou host, crie um arquivo `.env` em `frontend/` com:
+> `VITE_API_URL=http://SEU_HOST/api`
 
-## Como isso atende aos critérios de avaliação
+## 🧭 Uso
 
-**1. Aderência às regras de negócio**
-- Cadastro de pessoas com criação, deleção e listagem (`PessoasController`).
-- Ao deletar uma pessoa, todas as suas transações são apagadas em cascata
-  (configurado em `AppDbContext.OnModelCreating` com `DeleteBehavior.Cascade`).
-- Cadastro de transações com criação e listagem apenas — sem edição/deleção,
-  conforme pedido (`TransacoesController` não expõe `PUT`/`DELETE`).
-- Regra do menor de idade: `TransacoesController.Criar` bloqueia (HTTP 400)
-  a criação de uma transação do tipo Receita quando `pessoa.EhMenorDeIdade`
-  é verdadeiro. A UI (`TransacaoForm.tsx`) também desabilita a opção
-  "Receita" nesse caso, mas a validação real e definitiva é sempre no
-  back-end — o front-end nunca é a única barreira.
-- Identificadores únicos gerados automaticamente (`Guid.NewGuid()`), tanto
-  para `Pessoa` quanto para `Transacao`.
-- Transação exige um `PessoaId` que já exista no cadastro — validado
-  explicitamente antes de persistir.
-- Consulta de totais (`TotaisController`) retorna, por pessoa, o total de
-  receitas, despesas e saldo (receita − despesa), além do total geral
-  consolidado ao final.
+1. Cadastre uma ou mais **pessoas** (nome e idade).
+2. Cadastre **transações** vinculadas a elas — escolhendo descrição, valor e tipo (receita ou despesa).
+   - Pessoas menores de 18 anos só podem registrar despesas; a opção "Receita" fica bloqueada automaticamente.
+3. Acompanhe a **consulta de totais**, que mostra receitas, despesas e saldo por pessoa, e o total geral ao final.
 
-**2. Atenção aos detalhes**
-- Validações de entrada com `DataAnnotations` nos DTOs (nome obrigatório,
-  idade dentro de uma faixa válida, valor de transação > 0).
-- Mensagens de erro específicas retornadas pela API e exibidas na UI.
-- `Trim()` em campos de texto para evitar espaços indevidos.
-- Tratamento de estados de carregamento/erro de rede no front-end.
+## 🛠️ Stack técnica
 
-**3. Qualidade e legibilidade do código**
-- Separação clara de responsabilidades: Models / DTOs / Controllers /
-  Data no back-end; components / api / types no front-end.
-- DTOs usados na API em vez de expor as entidades do EF Core diretamente.
-- Componentes React pequenos e focados em uma única responsabilidade.
-- Build de produção do front-end validado sem erros de TypeScript
-  (`npm run build`, com `strict: true` no `tsconfig.json`).
-
-**4. Boas práticas**
-- Comentários e documentação (comentários XML `///` no C#, comentários
-  JSDoc no TypeScript) explicando a lógica de cada parte, como pedido no
-  enunciado.
-- CORS restrito à origem do front-end (não é `AllowAny*` global).
-- Persistência real em banco (SQLite) em vez de dados em memória, para
-  que sobrevivam ao fechamento da aplicação.
-- `.gitignore` em ambos os projetos (não versiona `bin/`, `obj/`,
-  `node_modules/`, banco de dados local, etc.).
+- **Back-end:** ASP.NET Core Web API, Entity Framework Core, SQLite
+- **Front-end:** React, TypeScript, Vite
+- **Comunicação:** REST (JSON), CORS restrito à origem do front-end
